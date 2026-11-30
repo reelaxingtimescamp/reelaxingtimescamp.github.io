@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://reelaxingtimescamp.com/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://reelaxingtimescamp.com/photos/hero.jpg</image:loc>
+      <image:title>Toledo Bend lake house with covered boat dock at sunrise</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://reelaxingtimescamp.com/photos/sunroom-lake-view.jpg</image:loc>
+      <image:title>Sunroom with lake view at Reelaxing Times Camp</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://reelaxingtimescamp.com/photos/sunroom-windows.jpg</image:loc>
+      <image:title>Sunroom windows overlooking Toledo Bend Lake</image:title>
+    </image:image>
+  </url>
+</urlset>
