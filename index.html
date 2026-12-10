@@ -1596,6 +1596,7 @@
       (function () {
         var API_KEY = 'AIzaSyBzMp9j4PtNn7XZ6NMg2RfIac0usC876cY';
         var CAL_ID = 'reelaxingtimescamp@gmail.com';
+        var HOUFY_CAL_ID = 'a02f259c1a23610e82a1a142f181d824f8dee07875fed55914f7b4f43cc97ee2@group.calendar.google.com'; // Reelaxing Times Camp (Houfy), free/busy public
         var grid = document.getElementById('calGrid');
         var title = document.getElementById('calTitle');
         var prevBtn = document.getElementById('calPrev');
@@ -1825,25 +1826,37 @@
           if (feedRoundInFlight) return;
           feedRoundInFlight = true;
           feedRounds++;
-          var cbUrl = 'https://calendar.google.com/calendar/ical/' + encodeURIComponent(CAL_ID) +
-            '/public/basic.ics?cb=' + Date.now() + 'r' + feedRounds;
-          var enc = encodeURIComponent(cbUrl);
-          var sources = [
-            { url: 'https://r.jina.ai/' + cbUrl, get: false },
-            { url: 'https://api.cors.lol/?url=' + enc, get: false },
-            { url: 'https://api.allorigins.win/get?url=' + enc, get: true },
-            { url: 'https://api.allorigins.win/raw?url=' + enc, get: false },
-            { url: cbUrl, get: false }
-          ];
+          // Two calendars: owner's Google Calendar + Houfy-synced
+          // calendar, so Houfy bookings show Closed here too.
+          var sources = [];
+          [CAL_ID, HOUFY_CAL_ID].forEach(function (calId, calIdx) {
+            var cbUrl = 'https://calendar.google.com/calendar/ical/' + encodeURIComponent(calId) +
+              '/public/basic.ics?cb=' + Date.now() + 'r' + feedRounds + 'c' + calIdx;
+            var enc = encodeURIComponent(cbUrl);
+            sources.push(
+              { url: 'https://r.jina.ai/' + cbUrl, get: false, cal: calIdx },
+              { url: 'https://api.cors.lol/?url=' + enc, get: false, cal: calIdx },
+              { url: 'https://api.allorigins.win/get?url=' + enc, get: true, cal: calIdx },
+              { url: 'https://api.allorigins.win/raw?url=' + enc, get: false, cal: calIdx },
+              { url: cbUrl, get: false, cal: calIdx }
+            );
+          });
           // This round's freshest copy so far. A copy stamped older
           // than the set already on screen is ignored outright, so a
           // stale relay answer can never undo a newer sync.
-          var bestSet = null, bestStamp = '';
+          var bestByCal = [null, null], stampByCal = ['', ''];
           var remaining = sources.length;
           function roundDone() {
             remaining--;
             if (remaining > 0) return;
             feedRoundInFlight = false;
+            var bestSet = null, bestStamp = '';
+            bestByCal.forEach(function (set, i) {
+              if (!set) return;
+              if (!bestSet) bestSet = {};
+              for (var k in set) bestSet[k] = true;
+              if (stampByCal[i] > bestStamp) bestStamp = stampByCal[i];
+            });
             if (bestSet && bestStamp >= liveStamp) {
               // REPLACE, never union: the live calendar is now the
               // only source of Closed dates, so a block the owner
@@ -1879,12 +1892,11 @@
               var body = src.get ? feedTextFromGetJson(text) : text;
               var parsed = body ? busyFromIcs(body) : null;
               if (!parsed) throw new Error('feed parse failed');
-              if (parsed.stamp < liveStamp) return; // older than what is on screen
-              if (!bestSet || parsed.stamp > bestStamp) {
-                bestSet = parsed.set;
-                bestStamp = parsed.stamp;
-              } else if (parsed.stamp === bestStamp) {
-                for (var k in parsed.set) bestSet[k] = true;
+              if (!bestByCal[src.cal] || parsed.stamp > stampByCal[src.cal]) {
+                bestByCal[src.cal] = parsed.set;
+                stampByCal[src.cal] = parsed.stamp;
+              } else if (parsed.stamp === stampByCal[src.cal]) {
+                for (var k in parsed.set) bestByCal[src.cal][k] = true;
               }
             }).catch(function () { /* this source failed; the others may still answer */ })
               .then(roundDone, roundDone);
