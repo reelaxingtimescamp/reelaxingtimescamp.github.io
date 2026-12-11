@@ -819,7 +819,7 @@
             <p style="margin:12px 0 0">Prefer Zelle, Venmo, or PayPal? Use the request form below and pick your payment method.</p>
           </div>
           <div class="book-grid" id="bookGrid">
-            <form id="bookForm" class="book-form" action="https://formspree.io/f/xgakapwz" method="POST">
+            <form id="bookForm" class="book-form" action="https://script.google.com/macros/s/AKfycbxnbtXB4phWEjlXBcpJWfUfvdc1kB-aptRzgHG-Ezu2xGmMZlfBaFTAtkUKb_Z-kKvFrQ/exec" method="POST">
               <input type="hidden" name="_subject" value="New booking request — Reelaxing Times Camp" />
               <div class="field-row">
                 <div class="field">
@@ -1465,15 +1465,23 @@
             payload.append('_subject', subjectInput ? subjectInput.value : 'New booking request — Reelaxing Times Camp');
             payload.append('email', email);
             payload.append('request_message', lines.join('\n'));
+            payload.append('form_type', 'booking');
+            payload.append('name', name);
+            payload.append('phone', phone);
+            payload.append('checkin', fmt(parseDate(checkin.value)));
+            payload.append('checkout', fmt(parseDate(checkout.value)));
+            payload.append('nights', String(t.n));
+            payload.append('guests', guests.value);
+            payload.append('payment_method', paymentMethod ? paymentMethod.value : 'Zelle');
+            payload.append('estimate', t.breakdown + ' = ' + money(t.sub) + ', + ' + money(CLEANING) + ' cleaning fee, + ' + money(t.tax) + ' taxes' + (t.cardFee ? ', + ' + money(t.cardFee) + ' card processing (Stripe +3%)' : '') + ' = ' + money(t.total) + ' total');
+            payload.append('notes', notes);
           } catch (err) { payload = null; }
           if (payload && window.fetch) {
-            fetch('https://formspree.io/f/xgakapwz', {
+            fetch('https://script.google.com/macros/s/AKfycbxnbtXB4phWEjlXBcpJWfUfvdc1kB-aptRzgHG-Ezu2xGmMZlfBaFTAtkUKb_Z-kKvFrQ/exec', {
               method: 'POST',
               body: payload,
-              headers: { 'Accept': 'application/json' }
-            }).then(function (r) {
-              if (r && r.ok) { showSent(); } else { showFallback(); }
-            }).catch(function () { showFallback(); });
+              mode: 'no-cors'
+            }).then(function () { showSent(); }).catch(function () { showFallback(); });
           } else {
             showFallback();
           }
